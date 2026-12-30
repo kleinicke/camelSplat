@@ -1,0 +1,2 @@
+# The kernels' hash is over their bytes: no other line ends on Windows.
+src/camelsplat/kernels/** -text

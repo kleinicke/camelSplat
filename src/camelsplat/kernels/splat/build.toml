@@ -1,0 +1,17 @@
+# Build description for the splat kernels (single translation unit).
+# Device code adapted from fastforks/gsplat@cuda-kernels (Apache-2.0).
+kind = "cubin"
+sources = ["splat.cu"]
+# -use_fast_math: the fork builds with FAST_MATH=1 by default (gsplat/cuda/build.py)
+# and its results depend on it (expf -> __expf, sqrtf approx, ftz, fast division).
+# The Adam / strategy / SH-sqrt code uses explicit __f*_rn intrinsics or inline PTX
+# and is independent of it on purpose.
+# The fork's -diag-suppress 3189,20012,186 (warnings only) is not carried over.
+flags = ["-O3", "-std=c++17", "--expt-relaxed-constexpr", "-use_fast_math"]
+# glm (not copied here): github.com/g-truc/glm @ 2d4c4b4dd31fde06cfffad7915c2b3006402322f
+# (1.0.0-85-g2d4c4b4d, between tags 1.0.0 and 1.0.1), as pinned by the fork's submodule
+# gsplat/cuda/csrc/third_party/glm.
+include = ["third_party/glm"]
+targets = ["sm_75", "sm_80", "sm_86", "sm_89", "sm_90", "sm_100", "sm_120", "compute_80"]
+
+licence = "Apache-2.0"

@@ -1,0 +1,49 @@
+camelsplat
+Copyright 2026 Florian Nick
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Files not listed below are original work written from the cited papers and format descriptions
+(see docs/provenance.md).
+
+This product includes software adapted from gsplat (https://github.com/nerfstudio-project/gsplat),
+Apache-2.0, Copyright the Regents of the University of California, Nerfstudio Team and contributors,
+with contributions Copyright NVIDIA CORPORATION & AFFILIATES: the CUDA kernels in
+src/camelsplat/kernels/splat/, taken from the fork https://github.com/fastforks/gsplat (branch
+cuda-kernels) and changed to standalone kernels with flat C entry points. Each file keeps its header.
+raster_wide.cu, mcmc.cu, footprint.cuh and quat.cuh in that folder are original camelsplat code and not
+adapted from gsplat.
+
+The kernels are built against GLM (https://github.com/g-truc/glm), under its MIT licence. GLM is fetched
+at build time; the kernel binaries (src/camelsplat/kernels/splat/*.fatbin in a release) contain code
+generated from its headers:
+
+    Copyright (c) 2005 - G-Truc Creation
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in
+    all copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+    THE SOFTWARE.
+
+This product includes software adapted from fused-ssim (https://github.com/rahul-goel/fused-ssim),
+MIT licence, Copyright (c) 2024 Rahul Goel: the SSIM + L1 loss kernels in
+src/camelsplat/kernels/splat/ssim.cu, taken from the fork https://github.com/fastforks/fused-ssim
+(commit 278f03a) and reduced to standalone kernels with flat C entry points. The file keeps the MIT
+copyright and permission notice.
+
+This product includes software adapted from spz (https://github.com/nianticlabs/spz), MIT licence,
+Copyright (c) 2025 Niantic Labs, Copyright (c) 2025 Adobe Inc.: the packing of rotations and spherical
+harmonics in src/camelsplat/io/spz.py. The file keeps the MIT copyright and permission notice.

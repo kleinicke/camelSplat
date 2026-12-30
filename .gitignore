@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.ruff_cache/
+.pytest_cache/
+/build/
+/dist/
+/site/
+# default output folder of `camelsplat train`
+/out/
+*.tmp
+# fetched at build time
+src/camelsplat/kernels/*/third_party/

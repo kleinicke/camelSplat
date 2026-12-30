@@ -1,0 +1,133 @@
+[project]
+name = "camelSplat"
+dynamic = ["version"]
+description = "Gaussian splatting: photos in, scene out, with prebuilt CUDA kernels and a plain PyTorch reference."
+readme = "README.md"
+license = "Apache-2.0 AND MIT"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Florian Nick" }]
+requires-python = ">=3.11"
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3 :: Only",
+  "Typing :: Typed",
+]
+# Runtime allowlist: nothing else may be imported unconditionally by library code.
+dependencies = [
+  "numpy>=1.26",
+  "pillow>=10.1",
+  "torch>=2.8",
+]
+
+[project.optional-dependencies]
+# LPIPS for the novel-view protocols (the `lpips` package, BSD-2-Clause; downloads its backbone weights on first use).
+lpips = ["lpips>=0.1.4"]
+# Cameras from images alone (`camelsplat poses`): COLMAP's Python package (BSD-3-Clause; its wheels contain the parts of
+# SuiteSparse that are GPL-2.0-or-later: SPQR, and Supernodal and MatrixOps of CHOLMOD).
+poses = ["pycolmap>=4.0"]
+# The scene in the browser (`camelsplat view`): viser (Apache-2.0) serves the page, camelsplat renders the frames.
+view = ["viser>=1.1"]
+
+[project.urls]
+Repository = "https://github.com/kleinicke/camelSplat"
+Issues = "https://github.com/kleinicke/camelSplat/issues"
+Changelog = "https://github.com/kleinicke/camelSplat/blob/main/CHANGELOG.md"
+
+[project.scripts]
+camelsplat = "camelsplat.cli:main"
+
+# `ns-train camelsplat` once nerfstudio (Apache-2.0) is installed next to camelSplat. Not an extra: nerfstudio's own
+# requirements do not resolve on every platform uv locks for (a pre-release on arm64).
+[project.entry-points."nerfstudio.method_configs"]
+camelsplat = "camelsplat.compat.nerfstudio:camelsplat_method"
+
+[dependency-groups]
+dev = [
+  "pytest==9.1.1",
+  "ruff==0.17.2",
+  "ty==0.0.91",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/camelsplat/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/camelsplat"]
+
+# --------------------------------------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "tests", "tools", "examples"]
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+  # Conflict with the formatter.
+  "COM812",
+  "ISC001",
+  # `import torch.nn.functional as F` is the universal convention.
+  "N812",
+  # Preview-only copyright header rule; headers are handled per adapted file (see docs/provenance.md).
+  "CPY001",
+  # Numerical ops take many tensors and settings by design; splitting them into objects hides the maths.
+  "PLR0913",
+  "PLR0917", # rendering functions take many tensors, as in the literature
+  # Maths names from the papers (K, R, J, W, H) read better than lower-case substitutes.
+  "N803",
+  "N806",
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+  "S101",    # pytest asserts
+  "PLR2004", # literal expected values
+  "D",       # test names are the documentation
+  "INP001",  # tests are not a package
+  "SLF001",  # tests may inspect private state
+  "ARG002",  # hook overrides keep the full signature
+  "ANN",     # fixtures and parametrized arguments are typed by pytest
+]
+"src/camelsplat/cli.py" = ["T201"]  # the command line prints its output
+"tools/**" = ["T201", "INP001", "D103"]
+"examples/**" = ["T201", "INP001"]  # scripts that print their result
+
+# ----------------------------------------------------------------------------------------------- ty
+[tool.ty.environment]
+python-version = "3.11"
+extra-paths = ["tests"]
+
+[tool.ty.src]
+include = ["src", "tests", "tools", "examples"]
+
+[tool.ty.analysis]
+allowed-unresolved-imports = [
+  "lpips", "lpips.**", "pycolmap", "pycolmap.**", "nerfstudio", "nerfstudio.**",
+]
+
+# ------------------------------------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+minversion = "9.0"
+testpaths = ["tests"]
+pythonpath = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib"]
+xfail_strict = true
+filterwarnings = [
+  "error",
+  "ignore:TRITON_DEFAULT_FP_FUSION is unset:UserWarning",
+  # newer torch warns on float() of a tensor that needs grad; the tests read metrics off live renders on purpose
+  "ignore:Converting a tensor with requires_grad=True to a scalar:UserWarning",
+]
+markers = [
+  "gpu: needs a CUDA GPU",
+  "mps: needs an Apple GPU (MPS)",
+  "slow: takes > 1 s; deselect with -m \"not slow\"",
+]
